@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>قائمة المهام — نظّم يومك</title>
+    <meta
+      name="description"
+      content="قائمة مهام عربية بسيطة وسريعة: أولويات، مواعيد، مهام فرعية، مؤقت تركيز، ووضع ليلي."
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="navbar-top">
+        <div
+          class="container d-flex align-items-center justify-content-between"
+        >
+          <div class="brand">
+            <div class="brand-mark">م</div>
+            <div>
+              <div class="brand-name">مهامي</div>
+              <div class="brand-sub">لوحة إنجازك اليومية</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <div id="streakBadge" class="streak-badge d-none">
+              <span>🔥</span><span id="streakCount">0</span><small>يوم</small>
+            </div>
+            <button
+              id="themeToggle"
+              class="btn btn-icon"
+              title="تبديل الوضع"
+              aria-label="تبديل الوضع"
+            >
+              ☾
+            </button>
+            <button
+              id="openFormBtn"
+              class="btn btn-primary btn-add d-none d-sm-inline-flex"
+            >
+              + مهمة جديدة <kbd>N</kbd>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="container">
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="hero-card">
+                <div class="hero-blob hero-blob-1"></div>
+                <div class="hero-blob hero-blob-2"></div>
+                <p class="eyebrow">اليوم</p>
+                <h1>
+                  خلي يومك <span class="text-primary">أوضح</span> و<span
+                    class="text-accent"
+                    >أسرع</span
+                  >.
+                </h1>
+                <p class="hero-copy">
+                  أضف مهامك، رتّبها بالأولوية، شغل مؤقت التركيز، واحتفل بكل
+                  إنجاز.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button id="heroAddBtn" class="btn btn-primary btn-lg">
+                    ابدأ الآن
+                  </button>
+                  <button id="sampleBtn" class="btn btn-outline btn-lg">
+                    جرّب بمهام جاهزة
+                  </button>
+                </div>
+                <div class="progress-wrap">
+                  <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">تقدم الإنجاز</span>
+                    <span id="progressPct" class="fw-bold">0%</span>
+                  </div>
+                  <div class="progress-bar-outer">
+                    <div id="progressBar" class="progress-bar-inner"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <span class="stat-tag tag-sky">الكل</span>
+                  <div id="totalCount" class="stat-value">0</div>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-tag tag-primary">نشطة</span>
+                  <div id="activeCount" class="stat-value">0</div>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-tag tag-green">مكتملة</span>
+                  <div id="doneCount" class="stat-value">0</div>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-tag tag-danger">متأخرة</span>
+                  <div id="overdueCount" class="stat-value">0</div>
+                </div>
+                <div class="stat-card stat-focus">
+                  <div>
+                    <div class="text-muted small">وقت التركيز</div>
+                    <div class="stat-value">
+                      <span id="focusMinutes">0</span
+                      ><small class="text-muted"> دقيقة</small>
+                    </div>
+                  </div>
+                  <div class="stat-emoji">🎯</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container mb-3">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">🔎</span>
+            <input
+              id="searchInput"
+              class="form-control"
+              placeholder="ابحث... (اضغط / للتركيز)"
+            />
+          </div>
+          <select
+            id="sortSelect"
+            class="form-select w-auto"
+            title="ترتيب المهام"
+          >
+            <option value="newest">الأحدث أولاً</option>
+            <option value="due">الأقرب موعداً</option>
+            <option value="priority">الأعلى أولوية</option>
+          </select>
+          <div class="ms-auto d-flex gap-1">
+            <button
+              type="button"
+              id="clearDoneBtn"
+              class="btn btn-icon"
+              title="حذف المكتمل"
+            >
+              ✓×
+            </button>
+            <button
+              type="button"
+              id="clearAllBtn"
+              class="btn btn-icon btn-icon-danger"
+              title="حذف الكل"
+            >
+              🗑
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            class="filter-btn active"
+            data-filter="all"
+          >
+            الكل <span class="chip" id="chipAll">0</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filter-btn"
+            data-filter="today"
+          >
+            اليوم <span class="chip" id="chipToday">0</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filter-btn"
+            data-filter="active"
+          >
+            قيد التنفيذ <span class="chip" id="chipActive">0</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filter-btn"
+            data-filter="completed"
+          >
+            مكتملة <span class="chip" id="chipDone">0</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filter-btn"
+            data-filter="overdue"
+          >
+            متأخرة <span class="chip" id="chipOver">0</span>
+          </button>
+        </div>
+
+        <div id="categoryBar" class="category-bar d-none"></div>
+      </section>
+
+      <section class="container">
+        <div id="taskList" class="task-list"></div>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-mark">✓</div>
+          <h2>صافي وخالي من المهام</h2>
+          <p id="emptyMsg">أضف أول مهمة تبدأ بها يومك.</p>
+        </div>
+      </section>
+    </main>
+
+    <button id="fabAdd" class="fab d-sm-none" aria-label="مهمة جديدة">+</button>
+
+    <div id="focusPanel" class="focus-panel d-none">
+      <div class="text-muted small">جلسة تركيز</div>
+      <div id="focusTitle" class="fw-bold text-truncate mb-2">—</div>
+      <div id="focusClock" class="focus-clock">25:00</div>
+      <div class="d-flex gap-2 mt-2">
+        <button id="focusStop" class="btn btn-outline flex-fill">إيقاف</button>
+        <button id="focusExtend" class="btn btn-primary flex-fill">
+          +٥ دقائق
+        </button>
+      </div>
+    </div>
+
+    <div id="formOverlay" class="form-overlay d-none">
+      <form id="taskForm" class="form-card" autocomplete="off">
+        <div class="d-flex justify-content-between align-items-start mb-4">
+          <div>
+            <div id="formMode" class="text-primary small fw-bold">جديد</div>
+            <h2 id="formTitle" class="m-0">أضف مهمة</h2>
+          </div>
+          <button type="button" id="closeFormBtn" class="btn btn-icon">
+            ×
+          </button>
+        </div>
+
+        <label class="form-label">العنوان</label>
+        <input
+          id="taskTitle"
+          class="form-control mb-3"
+          maxlength="80"
+          placeholder="مثال: مراجعة مشروع الويب"
+          required
+        />
+
+        <label class="form-label">ملاحظات</label>
+        <textarea
+          id="taskDetails"
+          class="form-control mb-3"
+          rows="3"
+          maxlength="240"
+          placeholder="تفاصيل اختيارية"
+        ></textarea>
+
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="taskDate">التاريخ</label>
+            <input
+              id="taskDate"
+              class="form-control"
+              type="date"
+              title="تاريخ المهمة"
+            />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="taskCategory">التصنيف</label>
+            <input
+              id="taskCategory"
+              class="form-control"
+              maxlength="24"
+              placeholder="عمل، شخصي..."
+              title="تصنيف المهمة"
+            />
+          </div>
+        </div>
+
+        <label class="form-label">الأولوية</label>
+        <div class="priority-grid mb-4">
+          <button type="button" class="priority-btn" data-priority="high">
+            <span class="dot dot-high"></span> عالية
+          </button>
+          <button
+            type="button"
+            class="priority-btn active"
+            data-priority="medium"
+          >
+            <span class="dot dot-medium"></span> متوسطة
+          </button>
+          <button type="button" class="priority-btn" data-priority="low">
+            <span class="dot dot-low"></span> هادئة
+          </button>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button
+            type="submit"
+            id="submitBtn"
+            class="btn btn-primary flex-fill"
+          >
+            إضافة
+          </button>
+          <button type="button" id="cancelBtn" class="btn btn-outline">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
